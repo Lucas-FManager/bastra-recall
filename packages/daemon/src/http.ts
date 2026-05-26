@@ -14,6 +14,7 @@
  *
  * Endpoints:
  *   GET  /health                         → { ok, vault_size, version }
+ *   GET  /healthz                        → { status, version, uptime_seconds, started_at }
  *   POST /hook/recall                    → hook-spezifisch (Telemetry-Pfad,
  *                                          loopback-only, kein Auth)
  *
@@ -100,6 +101,7 @@ function isLoopback(req: IncomingMessage): boolean {
 export async function startHttpServer(opts: HttpOptions): Promise<HttpHandle> {
   const { port, vault, telemetry, version, toolDeps, documentWriteEnabled } = opts;
   const { search } = toolDeps;
+  const startedAt = new Date();
 
   const apiToken = process.env.BASTRA_API_TOKEN ?? "";
   const loopbackSkip = (process.env.BASTRA_AUTH_LOOPBACK_SKIP ?? "1") !== "0";
@@ -123,6 +125,16 @@ export async function startHttpServer(opts: HttpOptions): Promise<HttpHandle> {
         ok: true,
         vault_size: vault.size(),
         version,
+      });
+      return;
+    }
+
+    if (method === "GET" && url === "/healthz") {
+      sendJson(res, 200, {
+        status: "ok",
+        version,
+        uptime_seconds: Math.max(0, (Date.now() - startedAt.getTime()) / 1000),
+        started_at: startedAt.toISOString(),
       });
       return;
     }

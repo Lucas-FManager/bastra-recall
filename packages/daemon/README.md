@@ -54,9 +54,22 @@ Don't grep for `daemon/dist/index.js` — the daemon is often launched with a re
 ```bash
 lsof -i :6723 -P -n      # who owns the daemon port
 curl -sS http://127.0.0.1:6723/health
+curl -sS http://127.0.0.1:6723/healthz
 ```
 
 Exactly one PID should be listed. Two means a stale daemon is running in parallel — the HTTP port goes to whichever bound first, and the loser exits silently (see http.ts EADDRINUSE handler).
+
+`/healthz` is the unauthenticated liveness endpoint for scripts and supervisors.
+It returns a small in-memory JSON payload:
+
+```json
+{
+  "status": "ok",
+  "version": "0.1.0",
+  "uptime_seconds": 1342,
+  "started_at": "2026-05-26T08:14:01.000Z"
+}
+```
 
 ## LaunchAgent (autostart at login)
 

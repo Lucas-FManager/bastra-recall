@@ -22,6 +22,7 @@
     "build": "tsc && chmod +x dist/index.js dist/mcp-forwarder.js dist/bridge.js dist/hook.js dist/session-hook.js dist/cli.js",
     "start": "node dist/index.js",
     "check:types": "tsc --noEmit",
+    "test:healthz": "node --import tsx --test scripts/healthz.test.ts",
     "smoke": "tsx scripts/smoke.ts",
     "smoke:telemetry": "tsx scripts/telemetry-smoke.ts",
     "backfill:related": "tsx scripts/backfill-related.ts"
